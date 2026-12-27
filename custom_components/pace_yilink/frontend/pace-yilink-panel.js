@@ -1,4 +1,4 @@
-// PACE BMS Advanced • 2.0.10 • Local Lovelace card. Explicit, single-operation approval.
+// PACE BMS Advanced • 2.1.0 • Local Lovelace card. Explicit, single-operation approval.
 // The device registry is never modified. Separate identified readers.
 (() => {
 "use strict";
@@ -304,7 +304,7 @@ function clockCard(s,snap){
     <div class="clock-note" role="status">${status||esc(hint)}</div></article>`;
 }
 const editable={D1:4,D5:4,D3:4,B6:1,AF:1,A6:3};
-const adapter=role=>role==="master"?"DEMO_M01":"DEMO_S01";
+const adapter=s=>{const x=s?.obj("status")?.attributes?.adapter_label;return /^FTDI-[0-9A-F]{10}$/.test(x)?x:"FTDI";};
 function fieldsFor(key,g){
   const count=editable[key]||0;
   return Object.entries(g.fields).filter(([k])=>k!=="Flag gruppo").slice(0,count);
@@ -583,7 +583,7 @@ class Panel extends HTMLElement {
     this.shadowRoot.innerHTML=`<style>${css}</style><main><section>
       <header><h1 class="brand"><img src="${logo}" width="205" height="42" alt="PACE BMS Advanced · Home Assistant Integration"></h1>
       <nav aria-label="Viste">${titles.map((t,i)=>`<button data-tab="${i}">${t}</button>`).join("")}</nav></header>
-      <div id="body"></div><footer>PACE BMS Advanced · 2.0.10</footer>
+      <div id="body"></div><footer>PACE BMS Advanced · 2.1.0</footer>
       </section></main>`;
     this.body=this.shadowRoot.getElementById("body");
     this.periodNotes={};
@@ -688,7 +688,7 @@ class Panel extends HTMLElement {
     if(fields.length!==editable[key]||fields.some(([,v])=>!Number.isInteger(v)))return;
     const d=document.createElement("dialog");
     d.className="restart write editor";
-    const title=s.role.toUpperCase()+" · "+adapter(s.role);
+    const title=s.role.toUpperCase()+" · "+adapter(s);
     d.innerHTML=`<h2>${esc(g.title)}</h2><div class="foot">${title} · ${esc(key)}</div>
       <section class="inputs">${fields.map(([name,v])=>{
         const isTime=name.endsWith("(ms)");
@@ -779,7 +779,7 @@ class Panel extends HTMLElement {
     d.className="restart write";
     const title=clock?"Sincronizza orologio":(enable?"Abilita":"Disabilita")+" MOS carica";
     d.setAttribute("aria-label",title);
-    d.innerHTML=`<h2>${title}</h2><p>${role.toUpperCase()} · ${adapter(role)} · ${clock?"B2":"9A"}</p>
+    d.innerHTML=`<h2>${title}</h2><p>${role.toUpperCase()} · ${adapter(s)} · ${clock?"B2":"9A"}</p>
       <p>${clock?"Dopo la conferma il lettore legge B1, imposta sul BMS l’ora di Home Assistant (Europe/Rome) e rilegge B1. La correzione può spostare indietro l’orologio e alterare la cronologia degli eventi.":enable?"Richiede al BMS di abilitare la carica. Il BMS può rifiutare o togliere di nuovo il consenso.":"La commutazione può interrompere o ripristinare il percorso di carica. Il BMS deve essere a riposo e l’operazione autorizzata per questo impianto."}</p>
       <p class="note" role="status">Controllo dei requisiti…</p>
       <section hidden><label><input type="checkbox"> ${clock?"Ho verificato data, ora e fuso di Home Assistant.":enable?"Confermo la batteria e la richiesta di abilitazione.":"Ho verificato le condizioni di sicurezza dell’impianto e l’assenza di sorgenti e carichi attivi."}</label>
@@ -838,7 +838,7 @@ class Panel extends HTMLElement {
     const d=document.createElement("dialog");
     d.className="restart monitor";
     d.setAttribute("aria-label",title+" "+role.toUpperCase());
-    d.innerHTML='<h2>'+title+' · '+role.toUpperCase()+'</h2><p>'+adapter(role)+' · '+s.preferred+' s</p>'+
+    d.innerHTML='<h2>'+title+' · '+role.toUpperCase()+'</h2><p>'+adapter(s)+' · '+s.preferred+' s</p>'+
       (start?'<p>Monitoraggio assistito a 9600 8N1. L’apertura può commutare RTS/DTR. Ogni scrittura richiede una conferma separata.</p>':'')+
       (start||auto?'<label><input type="checkbox" class="automatic" '+(s.auto?'checked':'')+'> Riprendi dopo il riavvio di Home Assistant</label><p>Solo se il lettore era attivo e la porta si è chiusa regolarmente. Nessun comando viene ripetuto.</p>':
       '<p>La lettura resterà ferma anche dopo il riavvio di Home Assistant, finché la riavvii tu.</p>')+
@@ -893,7 +893,7 @@ class Panel extends HTMLElement {
     d.className="restart";
     d.setAttribute("aria-label","Riavvia lettura "+role.toUpperCase());
     d.innerHTML=`<h2>Riavvia lettura ${role.toUpperCase()}</h2>
-      <p>Nuova sessione continua · ${restartInterval} s · ${adapter(role)}</p>
+      <p>Nuova sessione continua · ${restartInterval} s · ${adapter(s)}</p>
       <p class="error">${esc(s.get("last_error"))}</p>
       <p>Verifica la causa dell’arresto. Una sola apertura a 9600 8N1 con possibili transitori RTS/DTR. Letture C2, C1, 42 e 44. Nessuna scrittura sul BMS.</p>
       <label><input type="checkbox"> Ho riservato la porta e autorizzo questa sessione.</label>
@@ -934,7 +934,7 @@ class Panel extends HTMLElement {
         if(!this.isConnected || !d.open || !active || performance.now()>=until || Date.now()>=end ||
             this.h.connected===false || !this.h.user?.is_admin || auth?.type!=="form" ||
             auth.flow_id!==start.flow_id || auth.step_id!=="ownership" || Object.keys(auth.errors||{}).length ||
-            (direct?(auth.description_placeholders?.restart!==s.resume||auth.description_placeholders?.action!==role.toUpperCase()+" · "+adapter(role)+" · Monitoraggio assistito · "+restartInterval+" s"):auth.description_placeholders?.action!=="Monitoraggio continuo · pausa "+s.interval+" s") ||
+            (direct?(auth.description_placeholders?.restart!==s.resume||auth.description_placeholders?.action!==role.toUpperCase()+" · "+adapter(s)+" · Monitoraggio assistito · "+restartInterval+" s"):auth.description_placeholders?.action!=="Monitoraggio continuo · pausa "+s.interval+" s") ||
             !auth.data_schema?.some(f=>f.name==="authorize"))throw Error();
         submitted=true;clearTimeout(timer);
         msg.textContent="Avvio del lettore…";

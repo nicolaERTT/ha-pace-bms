@@ -90,6 +90,7 @@ class Diagnostic(PaceEntity, SensorEntity):
         result=dict(mode=self.reader.mode, interval_s=self.reader.interval,
                     serial_closed=self.reader.closed, qualified_for_automation=False)
         result["role"]=self.reader.role
+        result["adapter_label"]=self.reader.adapter_label
         result.update(preferred_interval_s=self.reader.preferred,
                       bms_event=self.reader.bms_event,last_bms_event=self.reader.last_bms_event)
         result["panel_version"]=2

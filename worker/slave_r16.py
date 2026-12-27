@@ -5,7 +5,7 @@ from pace_protocol import Profile, parse_response
 from qualification import Identity, verify_identity
 
 PROFILE = Profile(1, 2, 1)
-IDENTITY = Identity("EXAMPLE_SLAVE", "EXAMPLE_SLAVE_PACK")
+IDENTITY = None  # Populated once by monitor.bind_reader before preflight.
 FIRMWARE = b"P15S100A-17870-1.04T"
 COMMANDS = (0xC2, 0xC1, 0x42, 0x44)
 WIRE = (b"~250146C20000FD99\r", b"~250146C10000FD9A\r",

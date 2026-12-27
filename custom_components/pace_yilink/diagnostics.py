@@ -6,7 +6,7 @@ async def async_get_config_entry_diagnostics(hass, entry):
     r = entry.runtime_data
     return {
         "revision": 20, "resume_monitor": r.auto_enabled(),
-        "role": r.role, "version": "20.0.12",
+        "role": r.role, "version": "20.1.0b1",
         "last_parameter_snapshot": r.parameter_snapshot,
         "last_parameter_failure": r.parameter_failure,
         "inventory_rechecks": r.inventory_rechecks,

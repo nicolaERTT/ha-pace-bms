@@ -1,0 +1,5 @@
+title: Batterie
+path: batterie
+type: panel
+cards:
+  - type: custom:pace-yilink-panel

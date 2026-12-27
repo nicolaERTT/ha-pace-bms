@@ -728,13 +728,20 @@ def master_profile():
     import actions,parameters,slave_r16, param_session
     global ROLE
     ROLE="MASTER"
-    a=hw.audit
-    a.USB=("0403","6001","DEMO_M01")
-    a.BY_ID=hw.Path("/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_DEMO_M01-if00-port0")
     slave_r16.PROFILE=slave_r16.Profile(1,1,1)
-    slave_r16.IDENTITY=slave_r16.Identity("EXAMPLE_MASTER","EXAMPLE_MASTER_PACK")
     slave_r16.WIRE=hw.WIRE=(b"~25FF46C20000FD6E\r",*hw.WIRE[1:])
     actions.RX=parameters.RX=param_session.RX=1
+
+def bind_reader(role, packet):
+    import binding, slave_r16
+    data = binding.decode(role, packet)
+    if role == "master":
+        master_profile()
+    serial = data["usb_serial"]
+    hw.audit.USB = ("0403", "6001", serial)
+    hw.audit.BY_ID = binding.adapter_path(serial)
+    slave_r16.IDENTITY = slave_r16.Identity(data["bms_serial"], data["pack_serial"])
+
 
 def main():
     if (not sys.flags.isolated or not sys.dont_write_bytecode or not (len(sys.argv)==3 or (len(sys.argv)==4 and sys.argv[3]=="master" and sys.argv[1]=="supervised"))
@@ -745,8 +752,10 @@ def main():
         signal.signal(sig, watchdog if sig==signal.SIGALRM else hw._abort)
     record = dict(stage="init", serial_opened=False, serial_closed=False, cycle=0)
     try:
-        if len(sys.argv)==4:
-            master_profile()
+        # A single bounded packet from the HA parent before any port access.
+        guard(5)
+        bind_reader("master" if len(sys.argv)==4 else "slave", os.read(0, 256))
+        guard(0)
         run(sys.argv[1], int(sys.argv[2]), record)
     except BaseException as exc:
         guard(0)

@@ -6,6 +6,7 @@ import probatio as vol
 from homeassistant.config_entries import ConfigFlow, OptionsFlow
 from homeassistant.core import callback
 
+from . import binding
 from .parameters import SCOPES, TITLES
 from .runtime import DOMAIN, INTERVALS, MODES, NAME
 
@@ -14,14 +15,44 @@ class PaceFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
     async def async_step_user(self, user_input=None):
-        if user_input is None:
-            return self.async_show_form(step_id="user",data_schema=vol.Schema({
-                vol.Required("role"):vol.In({"slave":"SLAVE · DEMO_S01","master":"MASTER · DEMO_M01"})}))
-        role=user_input["role"]
-        if role not in ("master","slave"):return self.async_abort(reason="failed")
-        await self.async_set_unique_id("yilink_"+role)
-        self._abort_if_unique_id_configured()
-        return self.async_create_entry(title="PACE "+role.upper(),data={})
+        return await self._binding_form("user", user_input)
+
+    async def async_step_reconfigure(self, user_input=None):
+        entry = self._get_reconfigure_entry()
+        runtime = getattr(entry, "runtime_data", None)
+        if runtime and (runtime.busy or runtime.proc is not None or runtime.closed is False):
+            return self.async_abort(reason="reader_active")
+        return await self._binding_form("reconfigure", user_input, entry)
+
+    async def _binding_form(self, step, values, entry=None):
+        errors = {}
+        role = entry.unique_id.removeprefix("yilink_") if entry else None
+        if values is not None:
+            role = role or values.get("role")
+            try:
+                data = binding.validate(role, values)
+            except ValueError as exc:
+                errors[str(exc)] = "invalid_identifier"
+            else:
+                if entry is None:
+                    await self.async_set_unique_id("yilink_" + role)
+                    self._abort_if_unique_id_configured()
+                if binding.conflict(data, (e.data for e in self._async_current_entries()
+                                           if e is not entry)):
+                    errors["base"] = "duplicate_binding"
+                elif entry is not None:
+                    return self.async_update_reload_and_abort(
+                        entry, data_updates={**data, "resume_monitor": False})
+                else:
+                    return self.async_create_entry(title="PACE " + role.upper(), data=data)
+        fields = {}
+        if entry is None:
+            fields[vol.Required("role")] = vol.In({"slave":"SLAVE","master":"MASTER"})
+        for key in binding.FIELDS:
+            fields[vol.Required(key)] = str
+        schema = self.add_suggested_values_to_schema(
+            vol.Schema(fields), values if values is not None else dict(entry.data) if entry else {})
+        return self.async_show_form(step_id=step, data_schema=schema, errors=errors)
 
     @staticmethod
     @callback
@@ -99,7 +130,7 @@ class SessionFlow(OptionsFlow):
         if user_input is None:
             action = {"open_only": "Apri e chiudi · zero frame",
                       "trial": f"Tre cicli · pausa {interval} s",
-                      "supervised": ("MASTER · DEMO_M01" if r.role=="master" else "SLAVE · DEMO_S01")+f" · Monitoraggio assistito · {interval} s",
+                      "supervised": (r.role.upper()+" · "+r.adapter_label)+f" · Monitoraggio assistito · {interval} s",
                       "continuous": f"Monitoraggio continuo · pausa {interval} s",
                       **{k:f"{v} · sessione singola dopo il ciclo di controllo · "
                          +", ".join(SCOPES[k])+" · profilo da collaudare" for k,v in TITLES.items()}}[mode]

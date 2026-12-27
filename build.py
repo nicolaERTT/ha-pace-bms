@@ -19,6 +19,7 @@ def worker():
             info.create_system = 0
             archive.writestr(info, data)
         add("__main__.py", b"from monitor import main\nraise SystemExit(main())\n")
+        add("binding.py", (COMPONENT / "binding.py").read_bytes())
         add("actions.py", (COMPONENT / "actions.py").read_bytes())
         add("parameters.py", (COMPONENT / "parameters.py").read_bytes())
         add("soc_policy.py", (COMPONENT / "soc_policy.py").read_bytes())

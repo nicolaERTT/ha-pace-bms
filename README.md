@@ -2,35 +2,40 @@
 
 # PACE BMS Advanced
 
-Private development snapshot of a Home Assistant integration and dashboard for PACE RS232 battery management systems.
+Local Home Assistant integration for two independent PACE 15S RS232 links. Each role has its own reader, polling interval, connection state and battery identity. The included dashboard shows cell voltages, balancing, temperatures, alarms and history.
 
-**Not an installation release.** This branch uses fictional USB and battery identifiers. It cannot identify the original hardware. Do not copy it over a working installation.
+[Italiano](README.it.md) · [License review](PROVENANCE.md) · [Packaging](HACS.md)
 
-## Scope
+**Private development preview 20.1.0b1.** Derived from 20.0.12. This version has been tested offline only. Keep it separate from production. The internal domain remains `pace_yilink`.
 
-Derived from reader 20.0.12 and dashboard 2.0.10. The original installation used two Yilink iPower Rack 15S 100 Ah batteries with separate FTDI adapters. Other PACE variants are unverified. The name changes, while the domain remains `pace_yilink`.
+## Supported profile
 
-- Independent MASTER and SLAVE monitoring with selectable intervals
-- Cell voltages, balancing, temperature, alarms and communication status
-- Separate cell charts on a shared scale, details, history and parameter views
-- Manual commands and settings in the source require hardware-specific review before deployment
+| Item | Scope |
+| --- | --- |
+| Battery | Yilink iPower Rack 15S 100 Ah, PACE firmware `P15S100A-17870-1.04T` |
+| Roles | One MASTER and/or one SLAVE, each on a distinct FTDI FT232R (0403:6001) |
+| Host | Linux x86-64, root, visible sysfs, procfs and persistent by-id aliases |
+| Transport | RS232 at 9600 8N1. A reader must have exclusive access. |
 
-## Offline development
+Other firmware, arbitrary USB adapters and daisy-chained packs on one adapter have not been qualified. Manual writes require separate authorization. No automatic replay of a write is introduced by this change.
+
+## Configuration on an isolated test system
+
+1. Add **PACE BMS Advanced** under Devices & services. Select MASTER or SLAVE.
+2. Enter the FTDI serial from the by-id alias, then the exact BMS S/N and PACK S/N used by the C2 response. For `usb-FTDI_FT232R_USB_UART_FT123ABC-if00-port0`, enter only `FT123ABC`. Use the original capitalization. Do not enter a tty path.
+3. Save. The form validates identifiers and conflicts without opening a device. Open the integration options to authorize monitoring. At start the worker resolves the adapter, checks driver and ownership, and checks battery identity and firmware before accepting measurements.
+4. Repeat for the second role. Stop the affected reader before using **Reconfigure**. This resets automatic restart. The role and entity history stay associated with the same logical slot. Older entries without identifiers require reconfiguration. No identities are inferred from USB order.
+
+The three identifiers are stored locally in the HA config entry. The dashboard uses a short derived label. Keep backups private.
+
+## Development
 
 Run from the root with Python 3.14 and Node.js.
 
 ```sh
 python -B build.py
-python -B tests/test_offline.py
-node --check dashboard/pace-yilink-panel.js
+python -B -m unittest discover -s tests -v
+node --check custom_components/pace_yilink/frontend/pace-yilink-panel.js
 ```
 
-The build produces the isolated reader and its integrity digest. Tests use synthetic frames and never open a serial port. No live diagnostics or private deployment archives are included.
-
-## Before distribution
-
-- Replace example bindings with per-device configuration preserving identity verification and exclusive access.
-- Review upstream provenance, licenses and rights to distribute the implementation and branding.
-- Validate on hardware, verify manual commands and recovery, then evaluate HACS packaging. No distribution license has been selected.
-
-[Note in italiano](README.it.md)
+The reproducible build bundles the reader and records its integrity digest. Commit both generated files together. Tests include synthetic frames, a stubbed HA flow and package checks. No serial port or production instance is required.

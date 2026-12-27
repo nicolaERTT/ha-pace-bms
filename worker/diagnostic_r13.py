@@ -11,14 +11,14 @@ import re
 import stat
 import sys
 
-USB = ("0403", "6001", "DEMO_S01")
-BY_ID = Path("/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_DEMO_S01-if00-port0")
+USB = None
+BY_ID = None  # Fail closed until the HA parent supplies a validated binding.
 BLOCKERS = ["external_ownership_not_attested", "RTS_DTR_open_close_transients_unknown",
             "physical_entrypoint_disabled_pending_field_review"]
 
 
 def closed():
-    return dict(revision=13, role="slave", mode="metadata_only", host_port="1-1",
+    return dict(revision=13, role="slave", mode="metadata_only", host_port=None,
                 host_port_source="configuration, not measured in guest",
                 process_scope="current PID namespace only", inventory_candidate=False,
                 exclusivity_proven=False, physical_probe_authorized=False,

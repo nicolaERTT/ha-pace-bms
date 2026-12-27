@@ -4,14 +4,32 @@
     "step": {
       "user": {
         "title": "PACE BMS Advanced",
-        "description": "Seleziona l’adattatore collegato a Home Assistant.",
+        "description": "FT232R (0403:6001). Enter the USB serial only and both identifiers exactly as printed on the battery. The reader checks them at startup.",
         "data": {
-          "role": "Batteria"
+          "role": "Battery role",
+          "usb_serial": "FTDI USB serial",
+          "bms_serial": "BMS S/N",
+          "pack_serial": "PACK S/N"
+        }
+      },
+      "reconfigure": {
+        "title": "PACE BMS Advanced",
+        "description": "FT232R (0403:6001). Enter the USB serial only and both identifiers exactly as printed on the battery. The reader checks them at startup. The role and history stay unchanged. Automatic restart will be disabled.",
+        "data": {
+          "usb_serial": "FTDI USB serial",
+          "bms_serial": "BMS S/N",
+          "pack_serial": "PACK S/N"
         }
       }
     },
     "abort": {
-      "already_configured": "Questa batteria è già configurata."
+      "already_configured": "Questa batteria è già configurata.",
+      "reader_active": "Stop this reader before reconfiguring.",
+      "reconfigure_successful": "Configuration updated."
+    },
+    "error": {
+      "invalid_identifier": "Check identifier format and length.",
+      "duplicate_binding": "Adapter or battery already in use."
     }
   },
   "options": {

@@ -1,5 +1,9 @@
 """Local monitoring with per-entry opt-in for clean restarts."""
+from pathlib import Path
 import probatio as vol
+from homeassistant.components.http import StaticPathConfig
+from homeassistant.exceptions import ConfigEntryError
+from . import binding
 from homeassistant.components import websocket_api
 from homeassistant.core import callback
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP, Platform
@@ -10,6 +14,10 @@ PLATFORMS = (Platform.SENSOR, Platform.BINARY_SENSOR, Platform.BUTTON)
 
 
 async def async_setup(hass, config):
+    card = Path(__file__).with_name("frontend") / "pace-yilink-panel.js"
+    await hass.http.async_register_static_paths([
+        StaticPathConfig("/pace_bms_assets/panel.js", str(card), False)
+    ])
     websocket_api.async_register_command(hass, monitor)
     websocket_api.async_register_command(hass, manual)
     websocket_api.async_register_command(hass, interval)
@@ -135,10 +143,17 @@ async def async_setup_entry(hass, entry):
     from homeassistant.helpers.storage import Store
     import logging
     if entry.unique_id not in ("yilink_master","yilink_slave"): return False
+    try:
+        data = binding.validate(entry.unique_id.removeprefix("yilink_"), entry.data)
+    except ValueError:
+        raise ConfigEntryError("Reconfigure the FTDI and battery identifiers") from None
+    if binding.conflict(data, (e.data for e in hass.config_entries.async_entries(DOMAIN)
+                               if e.entry_id != entry.entry_id)):
+        raise ConfigEntryError("Duplicate PACE adapter or battery")
     runtime = entry.runtime_data = Runtime(hass, entry)
     log=logging.getLogger(__name__)
     store=Store(hass,1,DOMAIN+".resume_"+entry.entry_id)
-    ticket=dict(entry=entry.entry_id,role=runtime.role,seconds=runtime.preferred)
+    ticket=dict(entry=entry.entry_id,role=runtime.role,seconds=runtime.preferred,binding=runtime.adapter_label)
     restore=False
     try:
         marker=await store.async_load()
@@ -154,7 +169,7 @@ async def async_setup_entry(hass, entry):
         await runtime.stop()
         if (remember and runtime.status=="stopped" and runtime.closed is True
                 and runtime.proc is None and entry.runtime_data is runtime):
-            await store.async_save(dict(entry=entry.entry_id,role=runtime.role,seconds=runtime.preferred))
+            await store.async_save(dict(entry=entry.entry_id,role=runtime.role,seconds=runtime.preferred,binding=runtime.adapter_label))
 
     async def restore_once(event):
         if (runtime.unloaded or runtime.busy or runtime.status!="idle"

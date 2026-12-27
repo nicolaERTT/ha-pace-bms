@@ -11,6 +11,7 @@ import re
 import sys
 from time import monotonic
 
+from . import binding
 from .parameters import WRITE, PANEL_PLAN, partial_groups, panel_groups, proposal, decode as group_decode
 from .actions import OPS, EDITS, validate_obs, verify_result, clock_value
 from .parameters import SCOPES, validate_batch, payload as parameter_payload
@@ -18,7 +19,7 @@ from .integrity import READER_SHA256
 from .soc_policy import ACCEPTED, ratio, verify_42, quality_42
 
 DOMAIN = "pace_yilink"
-NAME = "PACE SLAVE"
+NAME = "PACE BMS Advanced"
 MODES = ("preflight", "open_only", "trial", "continuous", "supervised", *SCOPES)
 INTERVALS = (5, 10, 15, 30, 60)
 READER = Path(__file__).with_name("reader.pyz")
@@ -175,6 +176,8 @@ class Runtime:
         self.hass = hass
         self.entry = entry
         self.role="master" if getattr(entry,"unique_id",None)=="yilink_master" else "slave"
+        self.binding = binding.validate(self.role, entry.data)
+        self.adapter_label = binding.label(self.role, self.binding)
         self.rx=1 if self.role=="master" else 2
         self.changes=None
         self.listeners = set()
@@ -997,6 +1000,8 @@ class Runtime:
                 stderr=asyncio.subprocess.DEVNULL, limit=16384)
             if self.stopping:
                 self._terminate()
+            self.proc.stdin.write(binding.encode(self.role, self.binding))
+            await asyncio.wait_for(self.proc.stdin.drain(), 2)
             outcome = await self._stream()
         except asyncio.CancelledError:
             outcome = "stopped"

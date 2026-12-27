@@ -418,7 +418,7 @@ def _session(report, open_only):
     _terminal()
     baseline = _before(report)
     report["stage"] = "ownership"
-    print("Solo SLAVE DEMO_S01. Conferma controllo host HA OS appena eseguito,"
+    print("Solo SLAVE configurata. Conferma controllo host HA OS appena eseguito,"
           " porta libera e tutti gli altri consumatori esclusi per la prova.")
     _ask("ATTESTO ESCLUSIVA", 60)
     report["operator_attested"] = True
