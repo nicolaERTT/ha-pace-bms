@@ -12,6 +12,6 @@ Dopo il caricamento dell’integrazione, registra una sola risorsa di tipo modul
 
 ## Prima di proporre la distribuzione
 
-1. Risolvere i punti in [PROVENANCE.md](PROVENANCE.md) e scegliere la licenza.
+1. Risolvere i punti in [PROVENANCE.md](PROVENANCE.md) e verificare la compatibilità con la GPL-3.0-only.
 2. Verificare su un’istanza isolata il caricamento del componente, la riconfigurazione, la risorsa e la compatibilità hardware.
 3. Dopo autorizzazione esplicita alla pubblicazione, verificare i [requisiti generali](https://www.hacs.xyz/docs/publish/start/), eseguire Hassfest e HACS Action e provare un’installazione pulita da repository personalizzato di tipo Integration. Nessuna inclusione nel catalogo è stata richiesta.

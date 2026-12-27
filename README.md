@@ -39,3 +39,9 @@ node --check custom_components/pace_yilink/frontend/pace-yilink-panel.js
 ```
 
 The reproducible build bundles the reader and records its integrity digest. Commit both generated files together. Tests include synthetic frames, a stubbed HA flow and package checks. No serial port or production instance is required.
+
+## License
+
+SPDX-License-Identifier: GPL-3.0-only
+
+Original contributions to PACE BMS Advanced are licensed under the [GNU General Public License, version 3 only](LICENSE), to the extent the contributors have the right to license them. Third-party material remains subject to its own terms. No trademark rights are granted. Review of third-party provenance is still open.
