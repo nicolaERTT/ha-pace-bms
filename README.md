@@ -31,6 +31,12 @@ The build produces the isolated reader and its integrity digest. Tests use synth
 
 - Replace example bindings with per-device configuration preserving identity verification and exclusive access.
 - Review upstream provenance, licenses and rights to distribute the implementation and branding.
-- Validate on hardware, verify manual commands and recovery, then evaluate HACS packaging. No distribution license has been selected.
+- Validate on hardware, verify manual commands and recovery, then evaluate HACS packaging.
 
 [Note in italiano](README.it.md)
+
+## License
+
+SPDX-License-Identifier: GPL-3.0-only
+
+Original contributions to PACE BMS Advanced are licensed under the [GNU General Public License, version 3 only](LICENSE), to the extent the contributors have the right to license them. Third-party material remains subject to its own terms. No trademark rights are granted. Review of third-party provenance is still open.
