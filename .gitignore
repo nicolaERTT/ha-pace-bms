@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.env*
+.storage/
+*.db*
+*.log
+*.zip
+config_entry-*
+secrets.yaml
+configuration.yaml

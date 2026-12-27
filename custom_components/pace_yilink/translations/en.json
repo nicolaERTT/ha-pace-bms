@@ -1,0 +1,43 @@
+{
+  "title": "PACE BMS Advanced",
+  "config": {
+    "step": {
+      "user": {
+        "title": "PACE BMS Advanced",
+        "description": "Select the connected adapter.",
+        "data": {
+          "role": "Battery"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Already configured"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "PACE BMS Advanced",
+        "description": "{status}",
+        "data": {
+          "stop": "Stop reader"
+        }
+      },
+      "ownership": {
+        "title": "Start monitoring",
+        "description": "**{action}** · Reserve the port for this session. Writes require confirmation.",
+        "data": {
+          "authorize": "Port reserved. Start monitoring."
+        }
+      }
+    },
+    "abort": {
+      "unloaded": "Integration unloaded.",
+      "busy": "Session already active.",
+      "failed": "Check the reader status and last error on the device.",
+      "expired": "This confirmation has expired.",
+      "denied": "Confirmation rejected or expired. No automatic retry.",
+      "interval": "Interval changed. Reopen configuration."
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "title": "PACE BMS Advanced",
+  "config": {
+    "step": {
+      "user": {
+        "title": "PACE BMS Advanced",
+        "description": "Seleziona l’adattatore collegato a Home Assistant.",
+        "data": {
+          "role": "Batteria"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Questa batteria è già configurata."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "PACE BMS Advanced",
+        "description": "{status}",
+        "data": {
+          "stop": "Arresta lettore"
+        }
+      },
+      "ownership": {
+        "title": "Avvia monitoraggio",
+        "description": "**{action}** · La pausa parte dalla fine del ciclo. Le scritture richiedono una conferma in plancia.",
+        "data": {
+          "authorize": "La porta è riservata a questa integrazione. Avvia il monitoraggio."
+        }
+      }
+    },
+    "abort": {
+      "unloaded": "Integrazione non caricata.",
+      "busy": "Esiste già una sessione.",
+      "failed": "Controllo interrotto. Verifica lo stato e l’ultimo errore sul dispositivo.",
+      "expired": "La conferma non è più valida.",
+      "denied": "Conferma non accettata o scaduta. Nessun nuovo tentativo automatico.",
+      "interval": "L’intervallo è cambiato. Riapri la configurazione."
+    }
+  }
+}
